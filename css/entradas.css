@@ -76,3 +76,4 @@
 .taq-pedidos tr.anulado{opacity:.5;text-decoration:line-through}
 .taq-tabla{overflow-x:auto}
 @media (max-width:700px){.taq-acciones input{display:none}.taq-acciones .boton{min-height:38px;padding:6px 12px;font-size:14px}.taq-acciones p{font-size:14px}}
+.taq-acciones[hidden],.reserva-form[hidden]{display:none}

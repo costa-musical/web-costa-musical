@@ -10,7 +10,7 @@
     if (e.error) { caja.innerHTML = `<h1 class="titulo">Entrada no encontrada</h1><p>${esc(e.error)}</p><p><a href="agenda.html">Volver a la agenda</a></p>`; return; }
     const nombreButaca = id => { const [z, f, n] = id.split("-"); const zona = sala.zonas.find(x => x.id === z); return `${zona ? zona.nombre.replace(/ \(.*/, "") : z} · fila ${f} · butaca ${n}`; };
     const q = qrcode(0, "M"); q.addData(`${location.origin}/entrada.html#${e.pedido}`); q.make();
-    const anulada = e.estado === "anulado", prueba = e.estado === "prueba", invitacion = e.estado === "invitacion";
+    const anulada = e.estado === "anulado", prueba = e.estado === "prueba", taquilla = e.estado === "taquilla", invitacion = e.estado === "invitacion";
     document.title = `Entrada · ${e.evento.titulo || "Concierto"} · Costa Musical`;
     caja.innerHTML = `
       <p class="no-imprimir" style="font-weight:700">${anulada ? "Esta entrada está anulada." : invitacion ? "Esta es tu invitación. Guárdala o imprímela y enséñala en la entrada." : prueba ? "¡Reserva de prueba hecha! Así se verá tu entrada." : "¡Listo! Esta es tu entrada. Guárdala o imprímela."}</p>
@@ -20,7 +20,7 @@
           <dl>
             <div><dt>Cuándo</dt><dd>${e.evento.fecha ? esc(larga(e.evento.fecha)) : ""}${e.evento.hora ? ` · ${esc(e.evento.hora)}` : ""}</dd></div>
             ${e.evento.lugar ? `<div><dt>Dónde</dt><dd>${esc(e.evento.lugar)}</dd></div>` : ""}
-            ${e.nombre && e.nombre !== "Invitación" ? `<div><dt>A nombre de</dt><dd>${esc(e.nombre)}</dd></div>` : ""}
+            ${e.nombre && !["Invitación", "Sin nombre"].includes(e.nombre) ? `<div><dt>A nombre de</dt><dd>${esc(e.nombre)}</dd></div>` : ""}
             <div><dt>Butacas</dt><dd class="entrada-butacas">${e.butacas.map(b => `<span>${esc(nombreButaca(b))}</span>`).join("")}</dd></div>
             ${e.importe ? `<div><dt>Importe</dt><dd>${e.importe.toLocaleString("es-ES", { style: "currency", currency: "EUR" })}</dd></div>` : ""}
           </dl>

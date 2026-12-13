@@ -4,14 +4,15 @@ import { json, idEvento } from "../_comun.js";
 
 const ESTADOS = ["taquilla", "invitacion", "bloqueada"];
 
-// Quita butacas de las invitaciones a las que pertenecían (si se quedan vacías, se anulan)
-async function sacarDeInvitaciones(base, idEv, butacas) {
-  const { results } = await base.prepare(`SELECT DISTINCT pedido FROM butacas WHERE evento = ? AND estado = 'invitacion' AND pedido IS NOT NULL AND butaca IN (${butacas.map(() => "?").join(",")})`).bind(idEv, ...butacas).all();
+// Quita butacas de los lotes de taquilla o invitaciones a los que pertenecían (si se quedan vacíos, se anulan)
+async function sacarDeLotes(base, idEv, butacas) {
+  const { results } = await base.prepare(`SELECT DISTINCT pedido FROM butacas WHERE evento = ? AND estado IN ('invitacion', 'taquilla') AND pedido IS NOT NULL AND butaca IN (${butacas.map(() => "?").join(",")})`).bind(idEv, ...butacas).all();
   for (const { pedido } of results) {
-    const p = await base.prepare("SELECT butacas FROM pedidos WHERE id = ?").bind(pedido).first();
+    const p = await base.prepare("SELECT butacas, importe FROM pedidos WHERE id = ?").bind(pedido).first();
     if (!p) continue;
-    const quedan = JSON.parse(p.butacas).filter(b => !butacas.includes(b));
-    await base.prepare(quedan.length ? "UPDATE pedidos SET butacas = ? WHERE id = ?" : "UPDATE pedidos SET butacas = ?, estado = 'anulado' WHERE id = ?").bind(JSON.stringify(quedan), pedido).run();
+    const antes = JSON.parse(p.butacas), quedan = antes.filter(b => !butacas.includes(b));
+    const importe = antes.length ? (p.importe / antes.length) * quedan.length : 0;
+    await base.prepare(quedan.length ? "UPDATE pedidos SET butacas = ?, importe = ? WHERE id = ?" : "UPDATE pedidos SET butacas = ?, importe = ?, estado = 'anulado' WHERE id = ?").bind(JSON.stringify(quedan), importe, pedido).run();
   }
 }
 
@@ -64,21 +65,22 @@ export async function onRequestPost(ctx) {
   const libres = (await base.prepare(`SELECT butaca FROM butacas WHERE evento = ? AND estado = 'web' AND butaca IN (${butacas.map(() => "?").join(",")})`).bind(idEv, ...butacas).all()).results.map(r => r.butaca);
   const cambiables = butacas.filter(b => !libres.includes(b));
   if (!cambiables.length) return error("Esas butacas son de reservas web. Anula el pedido para liberarlas.");
-  await sacarDeInvitaciones(base, idEv, cambiables);
+  await sacarDeLotes(base, idEv, cambiables);
 
   if (d.accion === "liberar") {
     await base.batch(cambiables.map(b => base.prepare("DELETE FROM butacas WHERE evento = ? AND butaca = ? AND estado != 'web'").bind(idEv, b)));
     return resp({ ok: true });
   }
   if (!ESTADOS.includes(d.accion)) return error("Acción no válida.");
-  const pedido = d.accion === "invitacion" ? token() : null;
+  const pedido = d.accion === "invitacion" || d.accion === "taquilla" ? token() : null;
+  const importe = d.accion === "taquilla" ? precio(ev) * cambiables.length : 0;
   await base.batch([
     ...cambiables.map(b => base.prepare(
       `INSERT INTO butacas (evento, butaca, estado, pedido, nota, creado) VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT (evento, butaca) DO UPDATE SET estado = excluded.estado, pedido = excluded.pedido, nota = excluded.nota, creado = excluded.creado WHERE butacas.estado != 'web'`
     ).bind(idEv, b, d.accion, pedido, nota ? `${nota} · ${quien}` : quien, ahora)),
-    ...(pedido ? [base.prepare("INSERT INTO pedidos (id, evento, nombre, email, telefono, butacas, importe, estado, creado) VALUES (?, ?, ?, '', '', ?, 0, 'invitacion', ?)")
-      .bind(pedido, idEv, nota || "Invitación", JSON.stringify(cambiables), ahora)] : []),
+    ...(pedido ? [base.prepare("INSERT INTO pedidos (id, evento, nombre, email, telefono, butacas, importe, estado, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(pedido, idEv, nota || (d.accion === "invitacion" ? "Invitación" : "Sin nombre"), quien, d.accion, JSON.stringify(cambiables), importe, d.accion, ahora)] : []),
   ]);
   return resp({ ok: true, pedido, omitidas: libres.length });
 }

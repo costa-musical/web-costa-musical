@@ -73,6 +73,9 @@ collections:
               - { name: texto, label: "Texto completo (opcional)", widget: text, required: false, hint: "Para la página del evento: director, solistas, colaboradores, historia del concierto… Deja una línea en blanco entre párrafos." }
               - { name: gratis, label: "Entrada libre", widget: boolean, default: true }
               - { name: precio, label: "Precio (si no es gratis)", widget: string, required: false, hint: "Por ejemplo «8 € · niños gratis»" }
+              - { name: venta_web, label: "Reserva de butacas en la web (Teatro del Mar)", widget: boolean, required: false, default: false, hint: "Muestra el plano del teatro en la página del evento para elegir butaca. Tú puedes marcar las vendidas en taquilla en /taquilla.html" }
+              - { name: precio_entrada, label: "Precio por butaca (€)", widget: number, value_type: float, min: 0, step: 0.5, required: false, hint: "Déjalo vacío o en 0 si es gratis con reserva." }
+              - { name: principal_cerrado, label: "Cerrar el principal (1.ª planta)", widget: boolean, required: false, default: false, hint: "Solo se podrá reservar en la platea." }
               - { name: entradas_url, label: "Enlace para comprar entradas", widget: string, required: false, hint: "El enlace de la plataforma de venta. Aparecerá un botón «Comprar entradas»." }
               - name: programa
                 collapsed: true

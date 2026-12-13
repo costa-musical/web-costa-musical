@@ -1,0 +1,78 @@
+/* Plano de butacas, reserva, entrada y taquilla */
+.reserva{margin-top:48px;padding-top:40px;border-top:2px solid var(--marino);display:flex;flex-direction:column;gap:18px}
+.reserva-cab{display:flex;flex-direction:column;gap:8px}
+.aviso-prueba{background:#fff6dc;border:2px solid var(--amarillo);border-radius:12px;padding:12px 16px;font-size:15px}
+.plano-leyenda{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:14px}
+.plano-leyenda span{display:inline-flex;align-items:center;gap:6px}
+.plano-leyenda i{width:18px;height:18px;border-radius:4px;border:2px solid var(--marino);background:#fff}
+.plano-leyenda i.sel{background:var(--amarillo)}
+.plano-leyenda i.ocupada{background:#cfd3da;border-color:#cfd3da}
+.plano-leyenda i.web{background:#4f78b0;border-color:#4f78b0}
+.plano-leyenda i.taquilla{background:#2e8b74;border-color:#2e8b74}
+.plano-leyenda i.invitacion{background:#7a4a8f;border-color:#7a4a8f}
+.plano-leyenda i.bloqueada{background:#6b7280;border-color:#6b7280}
+.plano-zona{margin-bottom:22px}
+.plano-zona h3{font-family:var(--display);font-size:22px;margin-bottom:8px}
+.plano-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid #e3e0d8;border-radius:14px;background:#fff;padding:10px}
+.plano-svg{display:block;width:100%;min-width:720px;height:auto;font-family:var(--texto);user-select:none}
+.plano-fila{font-size:.36px;fill:#7b8496;font-style:italic}
+.plano-escenario{fill:#12264a}
+.plano-escenario-txt{font-size:.44px;fill:#c9a13b;font-weight:700;letter-spacing:.06px}
+.butaca rect{fill:#fff;stroke:#12264a;stroke-width:.07}
+.butaca text{font-size:.4px;font-weight:700;fill:#12264a;pointer-events:none}
+.butaca{cursor:pointer;outline:none}
+.butaca:hover rect,.butaca:focus-visible rect{fill:#fff3c4}
+.butaca.ocupada{cursor:not-allowed}
+.butaca.ocupada rect{fill:#cfd3da;stroke:#cfd3da}
+.butaca.ocupada text{fill:#fff}
+.butaca.web rect{fill:#4f78b0;stroke:#4f78b0}
+.butaca.taquilla rect{fill:#2e8b74;stroke:#2e8b74}
+.butaca.invitacion rect{fill:#7a4a8f;stroke:#7a4a8f}
+.butaca.bloqueada rect{fill:#6b7280;stroke:#6b7280}
+.butaca.web text,.butaca.taquilla text,.butaca.invitacion text,.butaca.bloqueada text{fill:#fff}
+.butaca.sel rect{fill:#c9a13b;stroke:#12264a;stroke-width:.14}
+.butaca.sel text{fill:#12264a}
+.reserva-barra{position:sticky;bottom:0;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:2px solid var(--marino);border-radius:16px;padding:10px 14px;box-shadow:0 -6px 24px rgba(18,38,74,.12)}
+.reserva-barra[hidden]{display:none}
+.reserva-form{background:#fff;border:2px solid var(--marino);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:12px;scroll-margin-top:110px}
+.reserva-resumen{font-size:15px;line-height:1.4}
+.reserva-resumen span{font-size:14px;color:#5b6475}
+.reserva-form .campos{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.reserva-form label{display:flex;flex-direction:column;gap:4px;font-weight:700;font-size:14px}
+.reserva-form label.check{flex-direction:row;align-items:flex-start;gap:8px;font-weight:400}
+.reserva-form input:not([type=checkbox]){font:inherit;font-weight:400;padding:10px 12px;border:2px solid #cfd3da;border-radius:10px}
+.reserva-form .boton{align-self:flex-start}
+/* Entrada */
+.entrada{max-width:560px;margin:0 auto;background:#fff;border:2px solid var(--marino);border-radius:20px;overflow:hidden}
+.entrada-cab{background:var(--marino);color:#fff;padding:22px 24px}
+.entrada-cab small{color:var(--amarillo);font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:12px}
+.entrada-cab h1{font-family:var(--display);font-size:30px;line-height:1.1;margin-top:6px}
+.entrada-cuerpo{padding:22px 24px;display:grid;grid-template-columns:1fr auto;gap:18px;align-items:start}
+.entrada-cuerpo dl{display:grid;gap:8px}
+.entrada-cuerpo dt{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#8a6d1f}
+.entrada-cuerpo dd{margin:0}
+.entrada-qr img{width:150px;height:150px;image-rendering:pixelated}
+.entrada-qr p{font-size:11px;color:#5b6475;text-align:center;font-family:monospace}
+.entrada-prueba{background:#fff6dc;border-top:2px dashed var(--amarillo);padding:12px 24px;font-size:14px}
+.entrada-butacas{display:flex;flex-wrap:wrap;gap:6px}
+.entrada-butacas span{background:#f7f5f0;border:1px solid #e3e0d8;border-radius:8px;padding:4px 8px;font-size:14px}
+@media (max-width:520px){.entrada-cuerpo{grid-template-columns:1fr}.entrada-qr{justify-self:center}}
+@media print{#cabecera,#pie,.no-imprimir{display:none!important}.entrada{border-width:1px}}
+/* Taquilla */
+.taq-barra{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.taq-barra select,.taq-barra input{font:inherit;padding:10px 12px;border:2px solid #cfd3da;border-radius:10px;background:#fff}
+.taq-cifras{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.taq-cifras div{background:#fff;border:1px solid #e3e0d8;border-radius:12px;padding:12px 14px}
+.taq-cifras b{display:block;font-family:var(--display);font-size:28px}
+.taq-cifras span{font-size:13px;color:#5b6475}
+.taq-acciones{position:sticky;bottom:0;z-index:3;background:#fff;border:2px solid var(--marino);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 -6px 24px rgba(18,38,74,.12)}
+.taq-acciones .fila-botones{display:flex;flex-wrap:wrap;gap:8px}
+.taq-acciones .boton{min-height:42px;padding:8px 16px;font-size:15px}
+.boton.verde{background:#2e8b74;border-color:#2e8b74;color:#fff}
+.boton.morado{background:#7a4a8f;border-color:#7a4a8f;color:#fff}
+.boton.gris{background:#6b7280;border-color:#6b7280;color:#fff}
+.taq-pedidos{width:100%;border-collapse:collapse;font-size:14px;background:#fff}
+.taq-pedidos th,.taq-pedidos td{text-align:left;padding:8px;border-bottom:1px solid #e3e0d8;vertical-align:top}
+.taq-pedidos tr.anulado{opacity:.5;text-decoration:line-through}
+.taq-tabla{overflow-x:auto}
+@media (max-width:700px){.taq-acciones input{display:none}.taq-acciones .boton{min-height:38px;padding:6px 12px;font-size:14px}.taq-acciones p{font-size:14px}}

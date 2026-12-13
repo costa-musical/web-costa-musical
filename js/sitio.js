@@ -216,9 +216,10 @@
           <dl class="ficha-datos">
             <div><dt>Cuándo</dt><dd>${esc(cuando)}${ev.hora ? `<br>${esc(ev.hora)}` : ""}</dd></div>
             ${ev.lugar ? `<div><dt>Dónde</dt><dd>${esc(ev.lugar)}${mapa ? `<br><a href="${esc(mapa)}" target="_blank" rel="noopener">Cómo llegar →</a>` : ""}</dd></div>` : ""}
-            <div><dt>Entrada</dt><dd>${ev.gratis ? "Libre hasta completar aforo" : esc(ev.precio || "Consultar")}</dd></div>
+            <div><dt>Entrada</dt><dd>${ev.venta_web && Number(ev.precio_entrada) > 0 ? `${esc(Number(ev.precio_entrada).toLocaleString("es-ES", { style: "currency", currency: "EUR" }))} · butaca numerada` : ev.venta_web ? "Gratuita con reserva de butaca" : ev.gratis ? "Libre hasta completar aforo" : esc(ev.precio || "Consultar")}</dd></div>
           </dl>
           <div class="acciones">
+            ${ev.venta_web && !pasado ? `<button type="button" class="boton amarillo" onclick="document.getElementById('reserva').scrollIntoView({behavior:'smooth'})">Elegir butacas</button>` : ""}
             ${ev.entradas_url && !pasado ? `<a class="boton amarillo" href="${esc(ev.entradas_url)}" target="_blank" rel="noopener">Comprar entradas</a>` : ""}
             ${!pasado ? `<button type="button" class="boton blanco" id="ev-calendario">Añadir a mi calendario</button>` : ""}
             <button type="button" class="boton blanco" id="ev-compartir">Compartir</button>
@@ -236,7 +237,9 @@
             <div class="video"><button type="button" class="video-lite" data-yt="${esc(yt)}" style="background-image:url('https://i.ytimg.com/vi/${esc(yt)}/hqdefault.jpg')" aria-label="Reproducir: ${esc(ev.titulo)}"><span class="play" aria-hidden="true">▶</span></button></div>` : ""}
         </div>
         ${ev.cartel ? `<aside class="evento-cartel"><a href="${esc(encodeURI(ev.cartel))}" target="_blank" rel="noopener"><img src="${esc(encodeURI(ev.cartel))}" alt="Cartel: ${esc(ev.titulo)}"></a><p class="suave">Pulsa para verlo en grande</p></aside>` : ""}
-      </div>`;
+      </div>
+      ${ev.venta_web && !pasado ? `<section class="reserva" id="reserva"><p class="suave">Cargando el plano del teatro…</p></section>` : ""}`;
+    if (ev.venta_web && !pasado && window.iniciarReserva) window.iniciarReserva(ev, idEvento(ev));
     const aviso = $("#ev-aviso");
     const cal = $("#ev-calendario");
     if (cal) cal.addEventListener("click", () => {
@@ -763,6 +766,7 @@
         datos.albumes = albumesCompletos(gal.albumes || [], datos.eventos);
         if (paginas[pagina]) paginas[pagina](datos);
         if (pagina === "unete") paginas.asociacion(datos);
+        else $$(".d-correo").forEach(n => n.textContent = ajustes.correo || "nuestro correo");
         bloqueTiktok(ajustes);
         const nov = $("#bloque-novedades");
         if (nov && (ajustes.canal_whatsapp || ajustes.boletin_url)) {

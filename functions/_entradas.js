@@ -38,7 +38,13 @@ export async function evento(ctx, id) {
 }
 
 export const zonasAbiertas = ev => (ev.principal_cerrado ? ["PL"] : ["PL", "PR"]);
-export const precio = ev => Math.max(0, Number(String(ev.precio_entrada ?? "").replace(",", ".")) || 0);
+// Precio por butaca: el campo numérico y, si está vacío, el primer número del texto «Precio» (p. ej. «3 €»)
+export const precio = ev => {
+  const n = Number(String(ev.precio_entrada ?? "").replace(",", "."));
+  if (n > 0) return n;
+  const m = String(ev.gratis ? "" : ev.precio || "").match(/\d+(?:[.,]\d+)?/);
+  return m ? Number(m[0].replace(",", ".")) : 0;
+};
 export const yaPaso = ev => new Date(`${String(ev.fecha).slice(0, 10)}T23:59:59+01:00`) < new Date();
 
 // Solo pueden entrar en la taquilla quienes pueden editar la web en GitHub

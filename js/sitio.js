@@ -216,7 +216,7 @@
           <dl class="ficha-datos">
             <div><dt>Cuándo</dt><dd>${esc(cuando)}${ev.hora ? `<br>${esc(ev.hora)}` : ""}</dd></div>
             ${ev.lugar ? `<div><dt>Dónde</dt><dd>${esc(ev.lugar)}${mapa ? `<br><a href="${esc(mapa)}" target="_blank" rel="noopener">Cómo llegar →</a>` : ""}</dd></div>` : ""}
-            <div><dt>Entrada</dt><dd>${ev.venta_web && Number(ev.precio_entrada) > 0 ? `${esc(Number(ev.precio_entrada).toLocaleString("es-ES", { style: "currency", currency: "EUR" }))} · butaca numerada` : ev.venta_web ? "Gratuita con reserva de butaca" : ev.gratis ? "Libre hasta completar aforo" : esc(ev.precio || "Consultar")}</dd></div>
+            <div><dt>Entrada</dt><dd>${ev.venta_web && Number(ev.precio_entrada) > 0 ? `${esc(Number(ev.precio_entrada).toLocaleString("es-ES", { style: "currency", currency: "EUR" }))} · butaca numerada` : ev.venta_web && ev.precio && !ev.gratis ? `${esc(ev.precio)} · butaca numerada` : ev.venta_web ? "Gratuita con reserva de butaca" : ev.gratis ? "Libre hasta completar aforo" : esc(ev.precio || "Consultar")}</dd></div>
           </dl>
           <div class="acciones">
             ${ev.venta_web && !pasado ? `<button type="button" class="boton amarillo" onclick="document.getElementById('reserva').scrollIntoView({behavior:'smooth'})">Elegir butacas</button>` : ""}

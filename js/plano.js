@@ -20,7 +20,10 @@
           const clase = op.estado(id), sel = op.seleccion && op.seleccion.has(id);
           const g = el("g", { class: `butaca ${clase}${sel ? " sel" : ""}`, "data-id": id, tabindex: op.alPulsar && clase !== "ocupada" ? 0 : -1, role: "button", "aria-pressed": sel ? "true" : "false" });
           g.append(el("title", {}, op.titulo ? op.titulo(id) : `${z.nombre}, fila ${f.fila}, butaca ${n}`));
-          g.append(el("rect", { x: x + 0.07, y, width: 0.86, height: 0.86, rx: 0.16 }));
+          const r = el("rect", { x: x + 0.07, y, width: 0.86, height: 0.86, rx: 0.16 });
+          const col = !sel && op.color && op.color(id);
+          if (col) r.setAttribute("style", `fill:${col};stroke:${col}`);
+          g.append(r);
           g.append(el("text", { x: x + 0.5, y: y + 0.6, "text-anchor": "middle" }, n));
           sv.append(g);
         }));

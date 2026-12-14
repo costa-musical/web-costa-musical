@@ -18,6 +18,7 @@ export async function db(env) {
       env.DB.prepare(`CREATE TABLE IF NOT EXISTS pedidos (id TEXT PRIMARY KEY, evento TEXT NOT NULL, nombre TEXT, email TEXT, telefono TEXT, butacas TEXT NOT NULL, importe REAL NOT NULL DEFAULT 0, estado TEXT NOT NULL, creado INTEGER NOT NULL)`),
       env.DB.prepare(`CREATE INDEX IF NOT EXISTS pedidos_evento ON pedidos (evento)`),
     ]);
+    try { await env.DB.prepare("ALTER TABLE pedidos ADD COLUMN grupo TEXT").run(); } catch (_) { /* ya existe */ }
     listo = true;
   }
   return env.DB;

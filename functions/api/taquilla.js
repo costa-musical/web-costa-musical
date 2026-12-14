@@ -31,7 +31,7 @@ export async function onRequestGet(ctx) {
   if (!base) return error("Falta enlazar la base de datos (DB) en Cloudflare.", 503);
   const [b, p] = await Promise.all([
     base.prepare("SELECT butaca, estado, pedido, nota FROM butacas WHERE evento = ?").bind(id).all(),
-    base.prepare("SELECT id, nombre, email, telefono, butacas, importe, estado, creado FROM pedidos WHERE evento = ? ORDER BY creado DESC").bind(id).all(),
+    base.prepare("SELECT id, nombre, email, telefono, butacas, importe, estado, creado, grupo FROM pedidos WHERE evento = ? ORDER BY creado DESC").bind(id).all(),
   ]);
   return resp({ usuario: quien, butacas: b.results, pedidos: p.results.map(x => ({ ...x, butacas: JSON.parse(x.butacas) })) });
 }
@@ -47,6 +47,10 @@ export async function onRequestPost(ctx) {
   if (!base) return error("Falta enlazar la base de datos (DB) en Cloudflare.", 503);
   const ahora = Date.now(), idEv = String(d.evento);
 
+  if (d.accion === "grupo") {
+    const r = await base.prepare("UPDATE pedidos SET grupo = ? WHERE id = ? AND evento = ? AND estado = 'taquilla'").bind(String(d.grupo || "").trim().slice(0, 40) || null, String(d.pedido || ""), idEv).run();
+    return resp({ ok: true, cambiados: r.meta && r.meta.changes });
+  }
   if (d.accion === "anular") {
     const p = await base.prepare("SELECT id FROM pedidos WHERE id = ? AND evento = ?").bind(String(d.pedido || ""), idEv).first();
     if (!p) return error("Pedido no encontrado.", 404);
@@ -79,8 +83,8 @@ export async function onRequestPost(ctx) {
       `INSERT INTO butacas (evento, butaca, estado, pedido, nota, creado) VALUES (?, ?, ?, ?, ?, ?)
        ON CONFLICT (evento, butaca) DO UPDATE SET estado = excluded.estado, pedido = excluded.pedido, nota = excluded.nota, creado = excluded.creado WHERE butacas.estado != 'web'`
     ).bind(idEv, b, d.accion, pedido, nota ? `${nota} · ${quien}` : quien, ahora)),
-    ...(pedido ? [base.prepare("INSERT INTO pedidos (id, evento, nombre, email, telefono, butacas, importe, estado, creado) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-      .bind(pedido, idEv, nota || (d.accion === "invitacion" ? "Invitación" : "Sin nombre"), quien, d.accion, JSON.stringify(cambiables), importe, d.accion, ahora)] : []),
+    ...(pedido ? [base.prepare("INSERT INTO pedidos (id, evento, nombre, email, telefono, butacas, importe, estado, creado, grupo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+      .bind(pedido, idEv, nota || (d.accion === "invitacion" ? "Invitación" : "Sin nombre"), quien, d.accion, JSON.stringify(cambiables), importe, d.accion, ahora, d.accion === "taquilla" ? (String(d.grupo || "").trim().slice(0, 40) || null) : null)] : []),
   ]);
   return resp({ ok: true, pedido, omitidas: libres.length });
 }

@@ -75,5 +75,12 @@
 .taq-pedidos th,.taq-pedidos td{text-align:left;padding:8px;border-bottom:1px solid #e3e0d8;vertical-align:top}
 .taq-pedidos tr.anulado{opacity:.5;text-decoration:line-through}
 .taq-tabla{overflow-x:auto}
-@media (max-width:700px){.taq-acciones input{display:none}.taq-acciones .boton{min-height:38px;padding:6px 12px;font-size:14px}.taq-acciones p{font-size:14px}}
+@media (max-width:700px){.taq-acciones .boton{min-height:38px;padding:6px 12px;font-size:14px}.taq-acciones p{font-size:14px}}
 .taq-acciones[hidden],.reserva-form[hidden]{display:none}
+.taq-grupo{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:14px;font-weight:700}
+.taq-grupo input{font:inherit;font-weight:400;padding:8px 10px;border:2px solid #cfd3da;border-radius:10px;min-width:220px}
+.taq-chip{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--c);color:#fff!important;font-size:12px;font-weight:700;text-decoration:none!important}
+.taq-totales{list-style:none;padding:0;margin:6px 0 0;display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px}
+.taq-totales i,#taq-leyenda-grupos i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+#taq-leyenda-grupos[hidden]{display:none}
+@media (max-width:700px){.taq-grupo input{min-width:0;flex:1}}

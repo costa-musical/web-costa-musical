@@ -7,6 +7,9 @@
   const CLAVE = "cm_taquilla";
   let tok = sessionStorage.getItem(CLAVE), sala, eventos = [], actual = null, datos = null;
   const sel = new Set();
+  const COLORES = ["#2e8b74", "#d9822b", "#c2417e", "#1f9bb0", "#8a9a2b", "#8a5a3c"];
+  const grupos = () => { const l = []; datos.pedidos.forEach(p => { if (p.estado === "taquilla" && p.grupo && !l.includes(p.grupo)) l.push(p.grupo); }); return l.sort((a, b) => a.localeCompare(b, "es")); };
+  const colorGrupo = g => { if (!g) return COLORES[0]; const i = grupos().indexOf(g); return COLORES[1 + (i % (COLORES.length - 1))]; };
   const NOMBRES = { web: "Reserva web", taquilla: "Vendida en taquilla", invitacion: "Invitación", bloqueada: "Bloqueada" };
 
   const api = (ruta, op = {}) => fetch(ruta, { ...op, cache: "no-store", headers: { ...(op.headers || {}), Authorization: `Bearer ${tok}`, "Content-Type": "application/json" } })
@@ -42,11 +45,13 @@
         <button class="boton blanco peq" id="taq-recargar" type="button">Actualizar</button></div>
       <div class="taq-cifras" id="taq-cifras"></div>
       <div class="plano-leyenda"><span><i class="libre"></i>Libre</span><span><i class="web"></i>Reserva web</span><span><i class="taquilla"></i>Taquilla</span><span><i class="invitacion"></i>Invitación</span><span><i class="bloqueada"></i>Bloqueada</span><span><i class="sel"></i>Seleccionada</span></div>
+      <div class="plano-leyenda" id="taq-leyenda-grupos" hidden></div>
       <p class="suave">Toca las butacas para seleccionarlas y elige abajo qué hacer con ellas.</p>
       <div id="plano"></div>
       <div class="taq-acciones" id="taq-acciones" hidden>
         <p id="taq-sel"></p>
         <input id="taq-nota" placeholder="Nombre (de quien compra o de quien recibe la invitación)" maxlength="120">
+        <label class="taq-grupo">Grupo (solo ventas en taquilla, opcional): <input id="taq-grupo" list="taq-grupos" placeholder="p. ej. Colegio, Familias de la banda…" maxlength="40"><datalist id="taq-grupos"></datalist></label>
         <div class="fila-botones">
           <button class="boton verde" data-accion="taquilla" type="button">Vendidas en taquilla</button>
           <button class="boton morado" data-accion="invitacion" type="button">Invitación</button>
@@ -84,7 +89,8 @@
     Plano.pintar($("#plano"), sala, {
       zonas: actual.principal_cerrado ? ["PL"] : null, seleccion: sel,
       estado: id => estado[id] ? estado[id].estado : "libre",
-      titulo: id => `${Plano.nombre(sala, id)}${estado[id] ? ` — ${NOMBRES[estado[id].estado]}${estado[id].nota ? ` (${estado[id].nota})` : ""}` : ""}`,
+      color: id => { const b = estado[id]; if (!b || b.estado !== "taquilla") return null; const p = b.pedido && datos.pedidos.find(x => x.id === b.pedido); return colorGrupo(p && p.grupo); },
+      titulo: id => `${Plano.nombre(sala, id)}${estado[id] ? ` — ${NOMBRES[estado[id].estado]}${(() => { const p = estado[id].pedido && datos.pedidos.find(x => x.id === estado[id].pedido); return p && p.grupo ? ` · ${p.grupo}` : ""; })()}${estado[id].nota ? ` (${estado[id].nota})` : ""}` : ""}`,
       alPulsar: id => { if (estado[id] && estado[id].estado === "web") { aviso("Esa butaca es de una reserva web. Para liberarla, anula el pedido en la lista de abajo."); return; } sel.has(id) ? sel.delete(id) : sel.add(id); pintar(); },
     });
     const c = k => datos.butacas.filter(b => b.estado === k).length;
@@ -97,6 +103,11 @@
       <div><b>${c("invitacion")}</b><span>Invitaciones</span></div>
       <div><b>${c("bloqueada")}</b><span>Bloqueadas</span></div>
       <div><b>${euros(datos.pedidos.filter(p => p.estado === "taquilla" || p.estado === "pagado").reduce((s, p) => s + p.importe, 0) + datos.butacas.filter(b => b.estado === "taquilla" && !b.pedido).length * actual.precio)}</b><span>Recaudado${actual.precio ? "" : " (sin precio)"}</span></div>`;
+    const gl = grupos();
+    $("#taq-grupos").innerHTML = gl.map(g => `<option value="${esc(g)}">`).join("");
+    const leyG = $("#taq-leyenda-grupos");
+    leyG.innerHTML = gl.length ? `<b>Grupos de taquilla:</b> <span><i style="background:${COLORES[0]};border-color:${COLORES[0]}"></i>Sin grupo</span>${gl.map(g => `<span><i style="background:${colorGrupo(g)};border-color:${colorGrupo(g)}"></i>${esc(g)}</span>`).join("")}` : "";
+    leyG.hidden = !gl.length;
     const acc = $("#taq-acciones"); acc.hidden = !sel.size;
     $("#taq-sel").innerHTML = `<b>${sel.size} seleccionada${sel.size === 1 ? "" : "s"}</b>${actual.precio ? ` · ${euros(sel.size * actual.precio)}` : ""}<br><span class="suave">${Plano.ordenar(sel).map(b => esc(Plano.nombre(sala, b))).join(" · ")}</span>`;
     const fecha = t => new Date(t).toLocaleString("es-ES", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
@@ -109,16 +120,23 @@
     const sueltas = {};
     datos.butacas.filter(b => b.estado === "taquilla" && !b.pedido).forEach(b => { const k = (b.nota || "").replace(/ · [^·]*$/, "") || "Sin nombre"; (sueltas[k] = sueltas[k] || []).push(b.butaca); });
     const filasV = [
-      ...ventas.map(p => `<tr class="${p.estado}"><td>${fecha(p.creado)}</td><td><b>${esc(p.nombre)}</b></td><td>${p.butacas.length}</td><td>${butacasTxt(p.butacas)}</td><td>${euros(p.importe)}</td><td>${acciones(p)}<br><span class="suave">Apuntó: ${esc(p.email || "")}</span></td></tr>`),
+      ...ventas.map(p => `<tr class="${p.estado}"><td>${fecha(p.creado)}</td><td><b>${esc(p.nombre)}</b>${p.estado === "taquilla" ? `<br><a href="#" class="taq-chip" data-grupo="${esc(p.id)}" style="--c:${colorGrupo(p.grupo)}">${esc(p.grupo || "Sin grupo")}</a>` : ""}</td><td>${p.butacas.length}</td><td>${butacasTxt(p.butacas)}</td><td>${euros(p.importe)}</td><td>${acciones(p)}<br><span class="suave">Apuntó: ${esc(p.email || "")}</span></td></tr>`),
       ...Object.entries(sueltas).map(([k, l]) => `<tr><td>—</td><td><b>${esc(k)}</b></td><td>${l.length}</td><td>${butacasTxt(l)}</td><td>${euros(l.length * actual.precio)}</td><td class="suave">Marcadas antes de los lotes</td></tr>`),
     ];
     const totV = ventas.filter(p => p.estado === "taquilla").reduce((s, p) => s + p.butacas.length, 0) + Object.values(sueltas).reduce((s, l) => s + l.length, 0);
     const impV = ventas.filter(p => p.estado === "taquilla").reduce((s, p) => s + p.importe, 0) + Object.values(sueltas).reduce((s, l) => s + l.length * actual.precio, 0);
-    $("#taq-ventas").innerHTML = filasV.length ? tabla(filasV, ["Hora", "Nombre", "Nº", "Butacas", "Importe", ""]) + `<p style="margin-top:8px"><b>Total taquilla: ${totV} butacas · ${euros(impV)}</b></p>` : `<p class="suave">Todavía no hay ventas en taquilla.</p>`;
+    $("#taq-ventas").innerHTML = filasV.length ? tabla(filasV, ["Hora", "Nombre", "Nº", "Butacas", "Importe", ""]) + `<p style="margin-top:8px"><b>Total taquilla: ${totV} butacas · ${euros(impV)}</b></p>${gl.length ? `<ul class="taq-totales">${["", ...gl].map(g => { const ps = ventas.filter(p => p.estado === "taquilla" && (p.grupo || "") === g); const n = ps.reduce((a, p) => a + p.butacas.length, 0) + (g ? 0 : Object.values(sueltas).reduce((a, l) => a + l.length, 0)); const e = ps.reduce((a, p) => a + p.importe, 0) + (g ? 0 : Object.values(sueltas).reduce((a, l) => a + l.length * actual.precio, 0)); return n ? `<li><i style="background:${colorGrupo(g)}"></i>${esc(g || "Sin grupo")}: ${n} butacas · ${euros(e)}</li>` : ""; }).join("")}</ul>` : ""}` : `<p class="suave">Todavía no hay ventas en taquilla.</p>`;
     const inv = datos.pedidos.filter(p => tipo(p) === "invitacion");
     $("#taq-invitaciones").innerHTML = inv.length ? tabla(inv.map(p => `<tr class="${p.estado}"><td>${fecha(p.creado)}</td><td><b>${esc(p.nombre)}</b></td><td>${p.butacas.length}</td><td>${butacasTxt(p.butacas)}</td><td>${acciones(p)}</td></tr>`), ["Hora", "Nombre", "Nº", "Butacas", ""]) : `<p class="suave">Todavía no hay invitaciones.</p>`;
     const web = datos.pedidos.filter(p => tipo(p) === "web");
     $("#taq-pedidos").innerHTML = web.length ? tabla(web.map(p => `<tr class="${p.estado}"><td>${fecha(p.creado)}</td><td><b>${esc(p.nombre)}</b></td><td>${esc(p.email)}${p.telefono ? `<br>${esc(p.telefono)}` : ""}</td><td>${butacasTxt(p.butacas)}</td><td>${{ prueba: "Prueba", pagado: "Pagado", pendiente: "Pendiente de pago", anulado: "Anulado" }[p.estado] || esc(p.estado)}</td><td>${acciones(p)}</td></tr>`), ["Hora", "Nombre", "Contacto", "Butacas", "Estado", ""]) : `<p class="suave">Todavía no hay reservas por la web.</p>`;
+    $("#taquilla").querySelectorAll("[data-grupo]").forEach(a => a.onclick = async e => {
+      e.preventDefault();
+      const p = datos.pedidos.find(x => x.id === a.dataset.grupo);
+      const nuevo = prompt(`Grupo para «${p.nombre}» (vacío = sin grupo).\nGrupos actuales: ${grupos().join(", ") || "ninguno"}`, p.grupo || "");
+      if (nuevo === null) return;
+      try { await api("/api/taquilla", { method: "POST", body: JSON.stringify({ evento: actual.id, accion: "grupo", pedido: p.id, grupo: nuevo }) }); cargar(); } catch (er) { if (er.message !== "401") alert(er.message); }
+    });
     $("#taquilla").querySelectorAll("[data-compartir]").forEach(a => a.onclick = e => { e.preventDefault(); compartir(a.dataset.compartir, a.dataset.nombre); });
     $("#taquilla").querySelectorAll("[data-anular]").forEach(a => a.onclick = async e => {
       e.preventDefault();
@@ -144,7 +162,7 @@
     if (que === "liberar" && !confirm(`¿Liberar ${sel.size} butaca(s)?`)) return;
     try {
       const nombre = $("#taq-nota").value.trim();
-      const r = await api("/api/taquilla", { method: "POST", body: JSON.stringify({ evento: actual.id, accion: que, butacas: [...sel], nota: nombre }) });
+      const r = await api("/api/taquilla", { method: "POST", body: JSON.stringify({ evento: actual.id, accion: que, butacas: [...sel], nota: nombre, grupo: $("#taq-grupo").value }) });
       sel.clear(); $("#taq-nota").value = ""; await cargar();
       const n = $("#taq-nueva");
       if (r.pedido) {

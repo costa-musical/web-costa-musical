@@ -28,7 +28,8 @@ body{font-family:var(--texto);color:var(--marino);-webkit-print-color-adjust:exa
 /* Contraportada */
 .contra{background:var(--crema);justify-content:space-between;text-align:center;align-items:center}
 .contra .marca{display:flex;flex-direction:column;align-items:center;gap:3mm;color:var(--marino)}
-.contra .marca b{font-family:var(--display);font-size:16pt;letter-spacing:.04em}
+.contra .marca b{font-family:var(--display);font-size:17pt;font-weight:700;letter-spacing:.01em;margin-top:1mm}
+.contra .marca .lira{width:16mm;height:21mm;color:#5b6475}
 .contra .marca span{font-size:8.5pt;color:var(--gris)}
 .contra h3{font-size:8pt;letter-spacing:.16em;text-transform:uppercase;color:#8a6d1f;margin-bottom:3mm}
 .contra .apoyos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4mm 7mm}
@@ -80,3 +81,7 @@ body{font-family:var(--texto);color:var(--marino);-webkit-print-color-adjust:exa
   .hoja::after{display:none}
 }
 @media screen and (max-width:1150px){.hoja{zoom:.5}}
+.contra .redes{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2mm 5mm;color:var(--marino);font-size:9.5pt}
+.contra .redes .iconos{display:inline-flex;gap:2.2mm;align-items:center}
+.contra .redes svg{width:4.6mm;height:4.6mm;display:block}
+.contra .redes .red{display:inline-flex;align-items:center;gap:1.5mm;white-space:nowrap}

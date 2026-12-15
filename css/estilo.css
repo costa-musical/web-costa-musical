@@ -439,3 +439,4 @@ a.hito-img[href]:hover img{transform:scale(1.05)}
   .hito-anio{text-align:left;font-size:26px;margin-bottom:6px}
   .hito-cuerpo:has(.hito-img){grid-template-columns:1fr}
 }
+.programa-temas{display:block;font-size:14px;font-style:italic;color:#5b6475;margin-top:2px}

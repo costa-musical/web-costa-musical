@@ -86,6 +86,7 @@ collections:
                 fields:
                   - { name: obra, label: Obra, widget: string }
                   - { name: autor, label: "Autor / arreglista", widget: string, required: false }
+                  - { name: temas, label: "Temas que incluye (opcional)", widget: string, required: false, hint: "Para popurrís y selecciones. Sepáralos con « · ». Sale en pequeño debajo de la obra." }
               - { name: director, label: "Dirección (programa de mano)", widget: string, required: false, hint: "Si lo dejas vacío, se usa el director actual de la agrupación." }
               - { name: solistas, label: "Solistas o colaboradores (opcional)", widget: string, required: false }
               - { name: texto_folleto, label: "Texto para el programa de mano (opcional)", widget: text, required: false, hint: "Si lo dejas vacío, se usa el texto completo del evento. Ponlo más corto si no cabe en la hoja." }

@@ -229,7 +229,7 @@
           <p class="aviso" id="ev-aviso" role="status" hidden></p>
           ${ev.texto ? `<div class="texto pila">${parrafos(ev.texto)}</div>` : ""}
           ${(ev.programa || []).length ? `<h2 class="titulo" style="font-size:clamp(28px,4vw,40px)">Programa</h2>
-            <ol class="programa-lista">${ev.programa.map(o => `<li><b>${esc(o.obra)}</b>${o.autor ? `<span>${esc(o.autor)}</span>` : ""}</li>`).join("")}</ol>` : ""}
+            <ol class="programa-lista">${ev.programa.map(o => `<li><b>${esc(o.obra)}</b>${o.autor ? `<span>${esc(o.autor)}</span>` : ""}${o.temas ? `<small class="programa-temas">${esc(o.temas)}</small>` : ""}</li>`).join("")}</ol>` : ""}
           ${album && album.fotos.length ? `<h2 class="titulo" style="font-size:clamp(28px,4vw,40px)">Fotos</h2>
             <div class="fotos-evento">${album.fotos.slice(0, 8).map((f, i) => `<a href="galeria.html#${esc(album.id)}" class="${i === 7 && album.fotos.length > 8 ? "mas" : ""}"><img src="${esc(encodeURI(f.imagen))}" alt="" loading="lazy">${i === 7 && album.fotos.length > 8 ? `<span>+${album.fotos.length - 8}</span>` : ""}</a>`).join("")}</div>` : ""}
           ${(ev.apoyos || []).length ? `<div class="pila apoyos-evento"><p class="quien-evento">Con el apoyo de</p>${logosApoyo(ev.apoyos)}</div>` : ""}

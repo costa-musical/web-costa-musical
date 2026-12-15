@@ -45,7 +45,7 @@
       ${redes.length ? `<p class="redes">${redes.map(r => `<span>${esc(r)}</span>`).join(" · ")}</p>` : ""}
     </section>`;
 
-    const ficha = [["Dirección", director], ["Solistas", ev.solistas], ["Fecha", `${fechaLarga(ev)}${ev.hora ? " · " + ev.hora : ""}`], ["Lugar", ev.lugar]].filter(([, v]) => v);
+    const ficha = [["Dirección", director], [/^\s*coro\b/i.test(ev.solistas || "") ? "Coro" : "Solistas", ev.solistas], ["Fecha", `${fechaLarga(ev)}${ev.hora ? " · " + ev.hora : ""}`], ["Lugar", ev.lugar]].filter(([, v]) => v);
     const izq = `<section class="panel interior">
       <span class="etq">${esc(agr.nombre || "Costa Musical")}</span>
       <h2>${esc(ev.titulo)}</h2>
@@ -55,9 +55,9 @@
     const obras = (ev.programa || []).filter(o => o && o.obra);
     const der = `<section class="panel interior">
       <h2>Programa</h2>
-      <div class="programa-caja"><ol class="programa">${obras.map(o => /^\s*(—|-{2,}|descanso|primera parte|segunda parte|parte)/i.test(o.obra) && !o.autor
+      <div class="programa-caja"><ol class="programa${obras.some(o => o.temas) || obras.length > 7 ? " compacto" : ""}">${obras.map(o => /^\s*(—|-{2,}|descanso|primera parte|segunda parte|parte)/i.test(o.obra) && !o.autor
         ? `<li class="parte">${esc(o.obra.replace(/^[\s—-]+|[\s—-]+$/g, ""))}</li>`
-        : `<li><b>${esc(o.obra)}</b>${o.autor ? `<span>${esc(o.autor)}</span>` : ""}</li>`).join("")}</ol></div>
+        : `<li><b>${esc(o.obra)}</b>${o.autor ? `<span>${esc(o.autor)}</span>` : ""}${o.temas ? `<em>${esc(o.temas)}</em>` : ""}</li>`).join("")}</ol></div>
       ${ev.agradecimientos ? `<p class="agradece">${esc(ev.agradecimientos)}</p>` : ""}
       <div class="pie-int"><span class="lira"></span>Gracias por acompañarnos. Por favor, silencia tu móvil durante el concierto.</div>
     </section>`;

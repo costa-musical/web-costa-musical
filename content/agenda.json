@@ -133,9 +133,50 @@
       "precio_entrada": null,
       "principal_cerrado": false,
       "entradas_url": "",
-      "programa": [],
+      "programa": [
+        {
+          "obra": "Disney Fantasy",
+          "autor": "Varios autores · arr. Naohiro Iwai",
+          "temas": "Mickey Mouse March · It's a Small World · Heigh-Ho · Who's Afraid of the Big Bad Wolf · Someday My Prince Will Come · Whistle While You Work · When You Wish Upon a Star"
+        },
+        {
+          "obra": "Aladdin",
+          "autor": "Alan Menken · arr. Paul Jennings",
+          "temas": "Arabian Nights · Friend Like Me · Prince Ali · A Whole New World"
+        },
+        {
+          "obra": "Toy Story",
+          "autor": "Randy Newman · arr. Rieks van der Velde",
+          "temas": "You've Got a Friend in Me (Hay un amigo en mí)"
+        },
+        {
+          "obra": "El Rey León",
+          "autor": "Elton John y Hans Zimmer · arr. John Higgins",
+          "temas": "Circle of Life · I Just Can't Wait to Be King · Hakuna Matata · Can You Feel the Love Tonight · King of Pride Rock"
+        },
+        {
+          "obra": "Enredados",
+          "autor": "Alan Menken · arr. Takashi Hoshide",
+          "temas": "When Will My Life Begin? · I've Got a Dream · Kingdom Dance · I See the Light"
+        },
+        {
+          "obra": "Frozen",
+          "autor": "Kristen Anderson-Lopez y Robert Lopez · arr. Stephen Bulla",
+          "temas": "Frozen Heart · Do You Want to Build a Snowman? · For the First Time in Forever · Let It Go"
+        },
+        {
+          "obra": "Coco",
+          "autor": "Kristen Anderson-Lopez y Robert Lopez · arr. Johnnie Vinson",
+          "temas": "Remember Me (Recuérdame)"
+        },
+        {
+          "obra": "Vaiana",
+          "autor": "Lin-Manuel Miranda, Opetaia Foa'i y Mark Mancina · arr. Takashi Hoshide",
+          "temas": "Where You Are · How Far I'll Go · You're Welcome · We Know the Way"
+        }
+      ],
       "director": "",
-      "solistas": "",
+      "solistas": "Coro del CEIP Profesora Pilar Martínez Cruz",
       "texto_folleto": "",
       "agradecimientos": "",
       "video": "",

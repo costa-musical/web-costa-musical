@@ -102,8 +102,8 @@
         <div class="bloque"><b>COSTA MUSICAL</b><span>${esc(aj.nombre)}. Música en Punta Umbría (Huelva) desde 1996.</span></div>
         <div class="bloque"><b>AGRUPACIONES</b><ul>${ens.map(e => `<li><a href="agrupacion.html#${esc(e.id)}">${esc(e.nombre)}</a></li>`).join("")}</ul></div>
         <div class="bloque"><b>CONTACTO</b><ul>${contacto || "<li>Escríbenos desde <a href=\"unete.html#contacto\">el formulario</a></li>"}</ul></div>
-        ${pagina !== "inicio" && (colab || []).some(c => c && c.logo) ? `<div class="pie-apoyos"><b>CON EL APOYO DE</b>${logosApoyo((colab || []).filter(c => c && c.logo), "logos fichas")}</div>` : ""}
-        <p class="legal">© ${new Date().getFullYear()} ${esc(aj.nombre)}${aj.cif ? " · CIF " + esc(aj.cif) : ""} · <a href="historia.html">Nuestra historia</a> · <a href="unete.html#transparencia">Transparencia</a> · <a href="unete.html#privacidad">Privacidad y aviso legal</a></p>
+        ${pagina !== "inicio" && (colab || []).some(c => c && c.logo) ? `<div class="pie-apoyos"><b>CON EL APOYO DE</b>${logosApoyo((colab || []).filter(c => c && c.logo), "logos fichas")}<a class="pie-patrocina" href="patrocinio.html">¿Quiere patrocinarnos? →</a></div>` : ""}
+        <p class="legal">© ${new Date().getFullYear()} ${esc(aj.nombre)}${aj.cif ? " · CIF " + esc(aj.cif) : ""} · <a href="historia.html">Nuestra historia</a> · <a href="patrocinio.html">Patrocinio 2027</a> · <a href="unete.html#transparencia">Transparencia</a> · <a href="unete.html#privacidad">Privacidad y aviso legal</a></p>
       </div></footer>`;
   }
 
@@ -347,12 +347,12 @@
         if (obligatorio) { obligatorio.focus(); aviso.hidden = false; aviso.textContent = "Rellena los campos marcados como obligatorios."; return; }
         const fd = new FormData(form);
         if (fd.get("bot-field")) return; // trampa para robots
-        const asuntos = { "ensayo-prueba": "Ensayo de prueba", presupuesto: "Petición de presupuesto", contacto: "Contacto", "inscripcion-curso": "Inscripción a curso" };
+        const asuntos = { "ensayo-prueba": "Ensayo de prueba", presupuesto: "Petición de presupuesto", contacto: "Contacto", "inscripcion-curso": "Inscripción a curso", patrocinio: "Ficha de patrocinio 2027" };
         let envio;
         if (aj.formularios_clave) {
           // Envío por correo con Web3Forms (clave pública en Ajustes del panel)
           fd.append("access_key", aj.formularios_clave);
-          fd.append("subject", `Web Costa Musical · ${asuntos[fd.get("form-name")] || "Formulario"}${fd.get("curso") ? " · " + fd.get("curso") : ""}`);
+          fd.append("subject", `Web Costa Musical · ${asuntos[fd.get("form-name")] || "Formulario"}${fd.get("curso") ? " · " + fd.get("curso") : ""}${fd.get("empresa") ? " · " + fd.get("empresa") : ""}`);
           fd.append("from_name", "Web Costa Musical");
           ["form-name", "bot-field", "privacidad"].forEach(k => fd.delete(k));
           envio = fetch("https://api.web3forms.com/submit", { method: "POST", headers: { Accept: "application/json" }, body: fd })

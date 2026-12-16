@@ -164,3 +164,16 @@ body{background:var(--cielo)}
   #rejilla-ens .ficha-ens .nombre{font-size:21px;line-height:1.05;overflow-wrap:normal}
   #rejilla-ens .ficha-ens:first-child .nombre{font-size:26px}
 }
+
+/* Patrocinio: destacado en el menú y en portada */
+.menu li.menu-patrocinio a{color:var(--amarillo);font-weight:700}
+.patrocina-inicio .envoltorio{display:grid;grid-template-columns:1.3fr 1fr;gap:32px;align-items:center;padding-top:56px;padding-bottom:56px}
+.patrocina-inicio .etq-pat{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--amarillo)}
+.niveles-mini{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.niveles-mini li{background:rgba(255,255,255,.06);border:1px solid rgba(201,161,59,.45);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:2px;color:#fff}
+.niveles-mini i{font-family:var(--display);font-weight:600;font-size:30px;line-height:1;color:var(--amarillo)}
+.niveles-mini b{font-family:var(--display);font-size:18px}
+.niveles-mini span{font-size:15px;opacity:.85}
+.colab .hueco{text-decoration:none;color:inherit}
+.colab .hueco span{font-weight:700;color:var(--marino);text-decoration:underline}
+@media (max-width:820px){.patrocina-inicio .envoltorio{grid-template-columns:1fr}}

@@ -53,12 +53,13 @@
       ["contrataciones.html", "Contrátanos", "contrataciones"],
       ["historia.html", "Historia", "historia"],
       ["noticias.html", "Noticias", "noticias"],
+      ["patrocinio.html", "Patrocinio", "patrocinio"],
     ];
     $("#cabecera").innerHTML = `
       <header class="cabecera"><div class="envoltorio">
         <a class="logo" href="index.html" aria-label="Costa Musical, inicio"><span class="logo-img" aria-hidden="true"></span><span class="logo-txt">COSTA<span>MUSICAL</span></span></a>
         <button class="boton-menu" id="boton-menu" aria-expanded="false" aria-controls="menu" aria-label="Menú"><span class="menu-icono" aria-hidden="true">☰</span><span class="menu-txt">Menú</span></button>
-        <ul class="menu" id="menu">${enlaces.map(([h, t, p]) => `<li><a href="${h}"${p === pagina ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul>
+        <ul class="menu" id="menu">${enlaces.map(([h, t, p]) => `<li${p === "patrocinio" ? ' class="menu-patrocinio"' : ""}><a href="${h}"${p === pagina ? ' aria-current="page"' : ""}>${t}</a></li>`).join("")}</ul>
         <a class="boton marino peq enlace-ensembli" href="unete.html#socios" aria-label="Área de socios"><span class="socios-largo">Área de socios</span><span class="socios-corto" aria-hidden="true">Socios</span><span class="socios-txt" aria-hidden="true"> →</span></a>
       </div></header>`;
     const b = $("#boton-menu"), m = $("#menu");
@@ -403,7 +404,7 @@
       if (n.length) { $("#bloque-noticias").hidden = false; $("#lista-noticias").innerHTML = n.map(tarjetaNoticia).join(""); }
       $("#colaboradores").innerHTML = (ini.colaboradores || []).filter(c => c && c.nombre).map(c => { const dentro = `${c.logo ? `<img src="${esc(encodeURI(c.logo))}" alt="">` : ""}<b>${esc(c.nombre)}</b>${c.detalle ? `<span class="suave">${esc(c.detalle)}</span>` : ""}`;
         return c.web ? `<a class="colab-item" href="${esc(c.web)}" target="_blank" rel="noopener">${dentro}</a>` : `<div class="colab-item">${dentro}</div>`; }).join("") +
-        `<div class="hueco"><b>Tu empresa aquí</b><a href="unete.html#contacto">Patrocina una agrupación</a></div>`;
+        `<a class="hueco" href="patrocinio.html"><b>Tu empresa aquí</b><span>Patrocinio 2027: desde 100 € al año →</span></a>`;
     },
 
     agrupacion(d) {

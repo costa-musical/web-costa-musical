@@ -36,7 +36,7 @@
   async function iniciar() {
     if (!tok) return entrar();
     cuerpo.innerHTML = `<p class="suave">Cargando…</p>`;
-    try { [sala, { eventos }] = await Promise.all([Plano.cargar(), api("/api/taquilla")]); } catch (e) { if (e.message !== "401") cuerpo.innerHTML = `<p class="aviso">${esc(e.message)}</p>`; return; }
+    try { ({ eventos } = await api("/api/taquilla")); } catch (e) { if (e.message !== "401") cuerpo.innerHTML = `<p class="aviso">${esc(e.message)}</p>`; return; }
     if (!eventos.length) { cuerpo.innerHTML = `<p>No hay ningún concierto con reserva de butacas. Actívala en el panel: Agenda → el evento → «Reserva de butacas en la web».</p>`; return; }
     const hoy = new Date().toISOString().slice(0, 10);
     const prox = eventos.find(e => e.fecha >= hoy) || eventos[eventos.length - 1];
@@ -79,7 +79,7 @@
 
   async function cargar() {
     actual = eventos.find(e => e.id === $("#taq-evento").value);
-    try { datos = await api(`/api/taquilla?evento=${encodeURIComponent(actual.id)}`); } catch (e) { if (e.message !== "401") $("#plano").innerHTML = `<p class="aviso">${esc(e.message)}</p>`; return; }
+    try { [sala, datos] = await Promise.all([Plano.cargar(actual.sala), api(`/api/taquilla?evento=${encodeURIComponent(actual.id)}`)]); } catch (e) { if (e.message !== "401") $("#plano").innerHTML = `<p class="aviso">${esc(e.message)}</p>`; return; }
     const salir = $("#taq-salir"); if (salir) salir.parentNode.firstChild.textContent = `Sesión de ${datos.usuario} · `;
     pintar();
   }
@@ -87,14 +87,14 @@
   function pintar() {
     const estado = Object.fromEntries(datos.butacas.map(b => [b.butaca, b]));
     Plano.pintar($("#plano"), sala, {
-      zonas: actual.principal_cerrado ? ["PL"] : null, seleccion: sel,
+      zonas: actual.principal_cerrado ? sala.basicas : null, seleccion: sel,
       estado: id => estado[id] ? estado[id].estado : "libre",
       color: id => { const b = estado[id]; if (!b || b.estado !== "taquilla") return null; const p = b.pedido && datos.pedidos.find(x => x.id === b.pedido); return colorGrupo(p && p.grupo); },
       titulo: id => `${Plano.nombre(sala, id)}${estado[id] ? ` — ${NOMBRES[estado[id].estado]}${(() => { const p = estado[id].pedido && datos.pedidos.find(x => x.id === estado[id].pedido); return p && p.grupo ? ` · ${p.grupo}` : ""; })()}${estado[id].nota ? ` (${estado[id].nota})` : ""}` : ""}`,
       alPulsar: id => { if (estado[id] && estado[id].estado === "web") { aviso("Esa butaca es de una reserva web. Para liberarla, anula el pedido en la lista de abajo."); return; } sel.has(id) ? sel.delete(id) : sel.add(id); pintar(); },
     });
     const c = k => datos.butacas.filter(b => b.estado === k).length;
-    const total = sala.zonas.filter(z => !actual.principal_cerrado || z.id === "PL").reduce((n, z) => n + z.filas.reduce((m, f) => m + f.tramos.reduce((o, t) => o + t.n.length, 0), 0), 0);
+    const total = sala.zonas.filter(z => !actual.principal_cerrado || sala.basicas.includes(z.id)).reduce((n, z) => n + z.filas.reduce((m, f) => m + f.tramos.reduce((o, t) => o + t.n.length, 0), 0), 0);
     const ocupadas = datos.butacas.length;
     $("#taq-cifras").innerHTML = `
       <div><b>${total - ocupadas}</b><span>Libres de ${total}</span></div>

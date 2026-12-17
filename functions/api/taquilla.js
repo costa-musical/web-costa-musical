@@ -23,7 +23,7 @@ export async function onRequestGet(ctx) {
   if (!id) {
     const ag = await json(ctx, "/content/agenda.json");
     const lista = ((ag && ag.eventos) || []).filter(e => e && e.fecha && e.venta_web)
-      .map(e => ({ id: idEvento(e), titulo: e.titulo, fecha: e.fecha, hora: e.hora || "", precio: precio(e), principal_cerrado: !!e.principal_cerrado }))
+      .map(e => ({ id: idEvento(e), titulo: e.titulo, fecha: e.fecha, hora: e.hora || "", precio: precio(e), sala: e.sala || "teatro-del-mar", principal_cerrado: !!e.principal_cerrado }))
       .sort((a, b) => a.fecha.localeCompare(b.fecha));
     return resp({ usuario: quien, eventos: lista, base: !!ctx.env.DB });
   }
@@ -62,6 +62,7 @@ export async function onRequestPost(ctx) {
   }
 
   const s = await sala(ctx, ev.sala || "teatro-del-mar");
+  if (!s) return error("No encontramos el plano de esta sala.", 404);
   const butacas = [...new Set((Array.isArray(d.butacas) ? d.butacas : []).map(String))].filter(b => s.ids.has(b));
   if (!butacas.length) return error("No has elegido butacas.");
   const nota = String(d.nota || "").trim().slice(0, 120) || null;

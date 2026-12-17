@@ -38,7 +38,8 @@ export async function evento(ctx, id) {
   return ((ag && ag.eventos) || []).find(e => e && e.fecha && idEvento(e) === id) || null;
 }
 
-export const zonasAbiertas = ev => (ev.principal_cerrado ? ["PL"] : ["PL", "PR"]);
+// Zonas a la venta: todas, o solo las básicas de la sala si se marca «Abrir solo la zona principal»
+export const zonasAbiertas = (ev, s) => (ev.principal_cerrado ? s.basicas || ["PL"] : s.zonas.map(z => z.id));
 // Precio por butaca: el campo numérico y, si está vacío, el primer número del texto «Precio» (p. ej. «3 €»)
 export const precio = ev => {
   const n = Number(String(ev.precio_entrada ?? "").replace(",", "."));

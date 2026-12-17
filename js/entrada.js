@@ -6,9 +6,9 @@
   const larga = iso => { const [a, m, d] = String(iso).slice(0, 10).split("-").map(Number); const f = new Date(a, m - 1, d); const t = `${DIAS[f.getDay()]} ${d} de ${MESES[m - 1]} de ${a}`; return t[0].toUpperCase() + t.slice(1); };
   const caja = document.getElementById("entrada");
   const t = location.hash.slice(1);
-  Promise.all([fetch(`/api/entrada?t=${encodeURIComponent(t)}`, { cache: "no-store" }).then(r => r.json()), fetch("/content/salas/teatro-del-mar.json").then(r => r.json())]).then(([e, sala]) => {
+  fetch(`/api/entrada?t=${encodeURIComponent(t)}`, { cache: "no-store" }).then(r => r.json()).then(async e => [e, await fetch(`/content/salas/${(e.evento && e.evento.sala) || "teatro-del-mar"}.json`).then(r => r.json())]).then(([e, sala]) => {
     if (e.error) { caja.innerHTML = `<h1 class="titulo">Entrada no encontrada</h1><p>${esc(e.error)}</p><p><a href="agenda.html">Volver a la agenda</a></p>`; return; }
-    const nombreButaca = id => { const [z, f, n] = id.split("-"); const zona = sala.zonas.find(x => x.id === z); return `${zona ? zona.nombre.replace(/ \(.*/, "") : z} · fila ${f} · butaca ${n}`; };
+    const nombreButaca = id => { const [z, f, n] = id.split("-"); const zona = sala.zonas.find(x => x.id === z), fila = zona && zona.filas.find(x => String(x.fila) === f); return `${zona ? zona.nombre.replace(/ \(.*/, "") : z} · ${fila && fila.etiqueta ? fila.etiqueta.toLowerCase() : `fila ${f}`} · ${(sala.pmr || []).includes(id) ? "silla de ruedas" : "butaca"} ${n}`; };
     const q = qrcode(0, "M"); q.addData(`${location.origin}/entrada.html#${e.pedido}`); q.make();
     const anulada = e.estado === "anulado", prueba = e.estado === "prueba", taquilla = e.estado === "taquilla", invitacion = e.estado === "invitacion";
     document.title = `Entrada · ${e.evento.titulo || "Concierto"} · Costa Musical`;

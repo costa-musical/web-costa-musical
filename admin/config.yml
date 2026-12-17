@@ -73,9 +73,10 @@ collections:
               - { name: texto, label: "Texto completo (opcional)", widget: text, required: false, hint: "Para la página del evento: director, solistas, colaboradores, historia del concierto… Deja una línea en blanco entre párrafos." }
               - { name: gratis, label: "Entrada libre", widget: boolean, default: true }
               - { name: precio, label: "Precio (si no es gratis)", widget: string, required: false, hint: "Por ejemplo «8 € · niños gratis»" }
-              - { name: venta_web, label: "Reserva de butacas en la web (Teatro del Mar)", widget: boolean, required: false, default: false, hint: "Muestra el plano del teatro en la página del evento para elegir butaca. Tú puedes marcar las vendidas en taquilla en /taquilla.html" }
+              - { name: venta_web, label: "Reserva de butacas en la web", widget: boolean, required: false, default: false, hint: "Muestra el plano de la sala en la página del evento para elegir butaca. Tú puedes marcar las vendidas en taquilla en /taquilla.html" }
+              - { name: sala, label: "Sala (para el plano de butacas)", widget: select, required: false, default: teatro-del-mar, options: [{ label: "Teatro del Mar (Punta Umbría)", value: teatro-del-mar }, { label: "Casa Colón (Huelva)", value: casa-colon }, { label: "Gran Teatro (Huelva) · numeración sin confirmar", value: gran-teatro }] }
               - { name: precio_entrada, label: "Precio por butaca (€)", widget: number, value_type: float, min: 0, step: 0.5, required: false, hint: "Déjalo vacío o en 0 si es gratis con reserva." }
-              - { name: principal_cerrado, label: "Cerrar el principal (1.ª planta)", widget: boolean, required: false, default: false, hint: "Solo se podrá reservar en la platea." }
+              - { name: principal_cerrado, label: "Abrir solo la zona principal", widget: boolean, required: false, default: false, hint: "Solo se podrá reservar en la platea (Teatro del Mar), la parte inferior (Casa Colón) o el patio de butacas (Gran Teatro)." }
               - { name: entradas_url, label: "Enlace para comprar entradas", widget: string, required: false, hint: "El enlace de la plataforma de venta. Aparecerá un botón «Comprar entradas»." }
               - name: programa
                 collapsed: true

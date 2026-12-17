@@ -11,6 +11,6 @@ export async function onRequestGet(ctx) {
   const ev = await evento(ctx, p.evento);
   return resp({
     pedido: p.id, estado: p.estado, nombre: p.nombre, butacas: JSON.parse(p.butacas), importe: p.importe,
-    evento: ev ? { id: p.evento, titulo: ev.titulo, fecha: ev.fecha, hora: ev.hora || "", lugar: ev.lugar || "", cartel: ev.cartel || "" } : { id: p.evento },
+    evento: ev ? { id: p.evento, titulo: ev.titulo, fecha: ev.fecha, hora: ev.hora || "", lugar: ev.lugar || "", sala: ev.sala || "teatro-del-mar", cartel: ev.cartel || "" } : { id: p.evento },
   });
 }

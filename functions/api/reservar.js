@@ -11,7 +11,8 @@ export async function onRequestPost(ctx) {
   const base = await db(ctx.env);
   if (!base) return error("La reserva de butacas todavía no está activada.", 503);
   const s = await sala(ctx, ev.sala || "teatro-del-mar");
-  const abiertas = zonasAbiertas(ev);
+  if (!s || s.numeracion_provisional) return error("El plano de esta sala todavía no está listo para la venta.");
+  const abiertas = zonasAbiertas(ev, s);
   const butacas = [...new Set((Array.isArray(d.butacas) ? d.butacas : []).map(String))];
   if (!butacas.length) return error("Elige al menos una butaca.");
   if (butacas.length > MAX_BUTACAS) return error(`Puedes reservar como máximo ${MAX_BUTACAS} butacas por pedido.`);

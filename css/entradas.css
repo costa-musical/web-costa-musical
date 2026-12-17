@@ -84,3 +84,8 @@
 .taq-totales i,#taq-leyenda-grupos i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 #taq-leyenda-grupos[hidden]{display:none}
 @media (max-width:700px){.taq-grupo input{min-width:0;flex:1}}
+.plano-pilar{fill:#12264a}
+.butaca .plano-silla{fill:none;stroke:#1f6fb2;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.butaca.pmr rect{stroke:#1f6fb2}
+.butaca.ocupada .plano-silla,.butaca.web .plano-silla,.butaca.taquilla .plano-silla,.butaca.invitacion .plano-silla,.butaca.bloqueada .plano-silla{stroke:#fff}
+.plano-zona.pequena{display:inline-block;vertical-align:top;margin-right:16px;max-width:100%}

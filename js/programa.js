@@ -72,6 +72,12 @@
       <div class="pie-int"><span class="lira"></span>Gracias por acompañarnos. Por favor, silencia tu móvil durante el concierto.</div>
     </section>`;
 
+    if (new URLSearchParams(location.search).get("formato") === "movil") {
+      // Una página A5 por cara, en orden de lectura, para leer en el móvil
+      document.body.classList.add("movil");
+      const st = document.createElement("style"); st.textContent = "@page{size:A5 portrait;margin:0}"; document.head.append(st);
+      $("#folleto").innerHTML = [portada, izq, der, contra].map(p => `<div class="hoja a5">${p}</div>`).join("");
+    } else
     $("#folleto").innerHTML = `<p class="cara-etq no-imprimir">Cara exterior (contraportada · portada)</p><div class="hoja">${contra}${portada}</div>
       <p class="cara-etq no-imprimir">Cara interior</p><div class="hoja">${izq}${der}</div>`;
   });

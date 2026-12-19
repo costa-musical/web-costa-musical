@@ -85,3 +85,7 @@ body{font-family:var(--texto);color:var(--marino);-webkit-print-color-adjust:exa
 .contra .redes .iconos{display:inline-flex;gap:2.2mm;align-items:center}
 .contra .redes svg{width:4.6mm;height:4.6mm;display:block}
 .contra .redes .red{display:inline-flex;align-items:center;gap:1.5mm;white-space:nowrap}
+/* Formato móvil: A5 sueltas */
+.hoja.a5{width:148.5mm;height:210mm;grid-template-columns:1fr}
+.hoja.a5::after{display:none}
+@media screen and (max-width:1150px){.hoja.a5{zoom:1}}
